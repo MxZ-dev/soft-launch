@@ -21,6 +21,12 @@ npm run dev
 
 Then open http://localhost:3000.
 
+## Keep it private (password lock)
+
+Set an environment variable `SITE_PASSWORD` (in `.env.local`, or in Vercel → Settings → Environment Variables). Anyone who opens the site then sees a "shh, this is still a soft launch" screen and needs the password. Once they've entered it, they stay in for 30 days.
+
+**To go public:** delete `SITE_PASSWORD` in Vercel and redeploy. That's it.
+
 ## Sign-ups (Supabase)
 
 1. Create a free project at supabase.com.
