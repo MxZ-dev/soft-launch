@@ -50,7 +50,7 @@ export function Hero() {
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[url('/bg/dots.svg')]" />
 
-      <div className="mx-auto grid max-w-[1100px] items-center gap-f5 px-5 md:grid-cols-[1.618fr_1fr]">
+      <div className="mx-auto grid max-w-[1100px] items-center gap-f5 px-5 md:grid-cols-[1.618fr_1fr] [&>*]:min-w-0">
         <div>
           <div data-fade>
             <Sticker tone="sun">✦ a student-run ai workshop</Sticker>
@@ -69,7 +69,7 @@ export function Hero() {
 
           <div data-fade className="mt-f4 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-phi-1 font-semibold leading-tight">
             <span className="text-fog">like</span>
-            <TextLoop interval={2.4} className="min-w-0 text-ink">
+            <TextLoop interval={2.4} className="min-w-0 max-w-full whitespace-normal text-ink">
               {weirdIdeas.slice(0, 8).map((idea) => (
                 <span key={idea} className="underline decoration-sun decoration-[6px] underline-offset-[6px]">
                   {idea}

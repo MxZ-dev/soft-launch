@@ -34,7 +34,11 @@ export function Host() {
         <div>
           <Sticker tone="mint">who&apos;s running this</Sticker>
           <h2 className="mt-f3 font-display text-[clamp(2.2rem,5vw,4.236rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">
-            <LetterCascade text={siteConfig.host.intro} className="cursor-default" />
+            <span className="flex flex-wrap gap-x-[0.25em]">
+              {siteConfig.host.intro.split(" ").map((word, i) => (
+                <LetterCascade key={i} text={word} className="cursor-default py-[0.06em]" />
+              ))}
+            </span>
           </h2>
           <div className="mt-f4 space-y-f3 text-lg leading-relaxed text-ink/80">
             {siteConfig.host.story.map((p, i) => (

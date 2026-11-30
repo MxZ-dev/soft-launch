@@ -31,31 +31,88 @@ type SoundContextValue = {
 const SoundContext = createContext<SoundContextValue | null>(null);
 const STORAGE_KEY = "soft-launch:sound";
 
+/**
+ * Sounds are decoded once into Web Audio buffers, so playing one is instant.
+ * (Creating a new <audio> element per click made every sound start late.)
+ */
+class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private buffers = new Map<SoundName, AudioBuffer>();
+  private loading: Promise<void> | null = null;
+
+  private context() {
+    if (!this.ctx) this.ctx = new AudioContext({ latencyHint: "interactive" });
+    return this.ctx;
+  }
+
+  load() {
+    if (this.loading) return this.loading;
+    const ctx = this.context();
+    this.loading = Promise.all(
+      (Object.keys(SOUNDS) as SoundName[]).map(async (name) => {
+        const res = await fetch(SOUNDS[name].src);
+        const data = await res.arrayBuffer();
+        this.buffers.set(name, await ctx.decodeAudioData(data));
+      }),
+    ).then(() => undefined);
+    return this.loading;
+  }
+
+  /** Browsers only allow audio after a tap/click, so wake the context on each play. */
+  play(name: SoundName) {
+    const ctx = this.context();
+    if (ctx.state === "suspended") void ctx.resume();
+    const buffer = this.buffers.get(name);
+    if (!buffer) {
+      void this.load();
+      return;
+    }
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = SOUNDS[name].volume;
+    source.buffer = buffer;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+  }
+}
+
 export function SoundProvider({ children }: { children: ReactNode }) {
   // Off by default: people will open this in class.
   const [enabled, setEnabled] = useState(false);
-  const cache = useRef<Partial<Record<SoundName, HTMLAudioElement>>>({});
+  const engine = useRef<SoundEngine | null>(null);
+
+  const getEngine = useCallback(() => {
+    if (!engine.current) engine.current = new SoundEngine();
+    return engine.current;
+  }, []);
 
   useEffect(() => {
+    const on = window.localStorage.getItem(STORAGE_KEY) === "on";
     // localStorage only exists in the browser, so the saved choice is applied after hydration
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEnabled(window.localStorage.getItem(STORAGE_KEY) === "on");
-  }, []);
+    setEnabled(on);
+    if (!on) return;
+    // Preload so the first click is already instant. The context starts
+    // suspended until the visitor interacts; play() resumes it.
+    const wake = () => {
+      void getEngine().load();
+      window.removeEventListener("pointerdown", wake);
+      window.removeEventListener("keydown", wake);
+    };
+    window.addEventListener("pointerdown", wake, { once: true });
+    window.addEventListener("keydown", wake, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", wake);
+      window.removeEventListener("keydown", wake);
+    };
+  }, [getEngine]);
 
   const play = useCallback(
     (name: SoundName) => {
       if (!enabled) return;
-      const { src, volume } = SOUNDS[name];
-      let base = cache.current[name];
-      if (!base) {
-        base = new Audio(src);
-        cache.current[name] = base;
-      }
-      const node = base.cloneNode(true) as HTMLAudioElement;
-      node.volume = volume;
-      void node.play().catch(() => {});
+      getEngine().play(name);
     },
-    [enabled],
+    [enabled, getEngine],
   );
 
   const toggle = useCallback(() => {
@@ -63,13 +120,12 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       const next = !prev;
       window.localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
       if (next) {
-        const node = new Audio(SOUNDS.pop.src);
-        node.volume = SOUNDS.pop.volume;
-        void node.play().catch(() => {});
+        const e = getEngine();
+        void e.load().then(() => e.play("pop"));
       }
       return next;
     });
-  }, []);
+  }, [getEngine]);
 
   const value = useMemo(() => ({ enabled, toggle, play }), [enabled, toggle, play]);
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;

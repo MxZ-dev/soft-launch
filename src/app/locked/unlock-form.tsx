@@ -26,7 +26,8 @@ export function UnlockForm() {
 
     if (res?.ok) {
       play("success");
-      window.location.href = "/";
+      // full reload (not a client-side route change) so the server re-checks the new cookie
+      window.location.reload();
       return;
     }
     play("pop");

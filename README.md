@@ -29,15 +29,18 @@ Set an environment variable `SITE_PASSWORD` (in `.env.local`, or in Vercel → S
 
 ## Sign-ups (Supabase)
 
-1. Create a free project at supabase.com.
-2. In the SQL editor, run `supabase/migrations/20261130000000_applications.sql`. This creates the `applications` table. The website can only *add* rows; nobody can read them except you, in the dashboard.
-3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable (anon) key. Add the same two variables in Vercel → Project → Settings → Environment Variables.
+Sign-ups are saved in the Supabase project **soft-launch** (`mjbangtrlfeglftdcurd`), in the `applications` table. The website can only *add* rows; nobody can read them through the website. To see sign-ups, open the Supabase dashboard → Table Editor → `applications`. Tick `contacted` once you've messaged someone.
+
+The table's rules are in `supabase/migrations/`.
 
 ### "Someone joined" emails
 
-1. Make a free account at resend.com and create an API key.
-2. Deploy `supabase/functions/notify-signup` (Supabase dashboard → Edge Functions), and set the secrets `RESEND_API_KEY`, `NOTIFY_EMAIL` (your Gmail) and `WEBHOOK_SECRET` (any long random string).
-3. In Database → Webhooks, add a webhook on **INSERT** into `applications` that calls the function. Add a header `x-webhook-secret` with the same random string.
+Each sign-up is emailed through Resend (resend.com, free). In Vercel → Settings → Environment Variables, add:
+
+- `RESEND_API_KEY`: from resend.com → API Keys.
+- `NOTIFY_EMAIL`: the inbox that gets the emails. On Resend's free plan without your own domain, this must be the same email you signed up to Resend with.
+
+Then redeploy. If these aren't set, sign-ups are still saved; you just don't get an email.
 
 ## What it's built with
 

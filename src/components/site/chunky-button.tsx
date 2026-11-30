@@ -33,8 +33,10 @@ export function ChunkyButton({
   return (
     <button
       className={cn(base, sizes[size], tones[tone], className)}
+      // sound on press-down feels instant; keyboard presses (detail 0) play on click
+      onPointerDown={() => play("click")}
       onClick={(e) => {
-        play("click");
+        if (e.detail === 0) play("click");
         onClick?.(e);
       }}
       {...props}
@@ -53,8 +55,10 @@ export function ChunkyLink({
   return (
     <a
       className={cn(base, sizes[size], tones[tone], className)}
+      // sound on press-down feels instant; keyboard presses (detail 0) play on click
+      onPointerDown={() => play("click")}
       onClick={(e) => {
-        play("click");
+        if (e.detail === 0) play("click");
         onClick?.(e);
       }}
       {...props}

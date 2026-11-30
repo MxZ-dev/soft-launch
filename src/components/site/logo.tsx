@@ -46,7 +46,7 @@ export function Logo({ className, intro = true, size = "sm" }: LogoProps) {
         .to("[data-rocket]", { scaleY: 1, scaleX: 1, duration: 0.5, ease: "elastic.out(1, 0.35)" })
         .from(
           "[data-letter]",
-          { yPercent: 110, rotate: () => gsap.utils.random(-18, 18), opacity: 0, duration: 0.5, stagger: 0.035 },
+          { y: 14, rotate: () => gsap.utils.random(-18, 18), opacity: 0, duration: 0.5, stagger: 0.035 },
           "<-0.35",
         );
     },
@@ -117,7 +117,7 @@ export function Logo({ className, intro = true, size = "sm" }: LogoProps) {
           big ? "text-[2.6rem]" : "text-[1.35rem]",
         )}
       >
-        <span className="inline-flex overflow-hidden pb-[0.08em]">
+        <span className="inline-flex">
           {"soft".split("").map((ch, i) => (
             <span key={`s${i}`} data-letter className="inline-block">
               {ch}
