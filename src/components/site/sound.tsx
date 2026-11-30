@@ -87,7 +87,12 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const on = window.localStorage.getItem(STORAGE_KEY) === "on";
+    let on = false;
+    try {
+      on = window.localStorage.getItem(STORAGE_KEY) === "on";
+    } catch {
+      // storage can be blocked (private mode, embedded previews); default to off
+    }
     // localStorage only exists in the browser, so the saved choice is applied after hydration
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnabled(on);
@@ -118,7 +123,11 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     setEnabled((prev) => {
       const next = !prev;
-      window.localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
+      } catch {
+        // can't remember the choice; sound still toggles for this visit
+      }
       if (next) {
         const e = getEngine();
         void e.load().then(() => e.play("pop"));
