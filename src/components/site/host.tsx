@@ -64,9 +64,9 @@ export function Host() {
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08, type: "spring", stiffness: 260, damping: 22 }}
-            className="chunky rounded-[1.6rem] bg-paper p-f3"
+            className="chunky @container rounded-[1.6rem] bg-paper p-f3"
           >
-            <p className="font-display text-phi-3 leading-none font-extrabold tracking-[-0.05em]">
+            <p className="font-display text-[min(4.236rem,32cqi)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap">
               {s.value === 0 ? "0" : <NumberTicker value={s.value} className="text-ink" />}
               {s.suffix}
             </p>

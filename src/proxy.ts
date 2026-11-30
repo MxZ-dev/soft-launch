@@ -19,6 +19,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // skip Next's own files and the public sounds/backgrounds/icon
-  matcher: ["/((?!_next/static|_next/image|sounds/|bg/|icon.svg|favicon.ico).*)"],
+  // skip Next's own files, the public sounds/backgrounds/icon, and the Google
+  // Search Console verification file (Google must reach it even while locked)
+  matcher: ["/((?!_next/static|_next/image|sounds/|bg/|icon.svg|favicon.ico|google3fcd05a4fd11a512.html).*)"],
 };

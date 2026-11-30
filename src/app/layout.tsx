@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${spaceMono.variable} antialiased`}>
-      <body className="grain min-h-full overflow-x-hidden">
+      <body className="grain min-h-full">
         <SoundProvider>
           <SmoothScroll>{children}</SmoothScroll>
         </SoundProvider>

@@ -382,6 +382,14 @@ body {
   font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Clip sideways overflow at the root. Phone browsers ignore overflow on <body>
+   alone and widen the page instead. `clip` (not `hidden`) keeps position: sticky
+   and smooth scrolling working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 ::selection {
   background: var(--color-sun);
   color: var(--color-ink);
