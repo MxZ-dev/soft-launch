@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# soft launch
 
-## Getting Started
+The website for **soft launch**, a student-run workshop that gets students using AI for more than homework answers: build something weird, ship it, market it.
 
-First, run the development server:
+## Change the words
+
+Almost everything you'd want to edit is in **`src/lib/site-config.ts`**:
+
+- `loomId`: paste your Loom video ID once it's recorded. From `https://www.loom.com/share/abc123`, the ID is `abc123`. While it's empty, the "recording in progress" screen shows.
+- `host.story`: your "how I started" story.
+- `weirdIdeas`: the ideas in the marquee, the hero and the idea machine.
+
+The FAQ is in `src/components/site/faq.tsx`.
+
+## Run it on your computer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Sign-ups (Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free project at supabase.com.
+2. In the SQL editor, run `supabase/migrations/20261130000000_applications.sql`. This creates the `applications` table. The website can only *add* rows; nobody can read them except you, in the dashboard.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable (anon) key. Add the same two variables in Vercel → Project → Settings → Environment Variables.
 
-## Learn More
+### "Someone joined" emails
 
-To learn more about Next.js, take a look at the following resources:
+1. Make a free account at resend.com and create an API key.
+2. Deploy `supabase/functions/notify-signup` (Supabase dashboard → Edge Functions), and set the secrets `RESEND_API_KEY`, `NOTIFY_EMAIL` (your Gmail) and `WEBHOOK_SECRET` (any long random string).
+3. In Database → Webhooks, add a webhook on **INSERT** into `applications` that calls the function. Add a header `x-webhook-secret` with the same random string.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What it's built with
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework:** Next.js, Tailwind CSS.
+- **Animation:** GSAP (+ ScrollTrigger), Lenis, Motion, Three.js (react-three-fiber).
+- **Components:**
+  - Magic UI (marquee, number ticker, confetti)
+  - Motion Primitives (text loop, magnetic, tilt)
+  - Retro UI (accordion)
+  - Smooth UI (card swipe deck)
+  - Kokonut UI (marker text)
+  - Unlumen UI (scramble text)
+  - Componentry (letter cascade)
+- **Backgrounds:** SVG blobs and waves in the style of Haikei (`public/bg`).
+- **Sounds:** Mixkit (free license, `public/sounds`).
