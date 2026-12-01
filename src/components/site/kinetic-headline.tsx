@@ -159,22 +159,47 @@ export function KineticHeadline({ text, accentWord, className }: { text: string;
       const tl = gsap.timeline({ delay: 0.45, onStart: reveal, onComplete: idle });
       const letters = gsap.utils.toArray<HTMLElement>("[data-kletter]");
 
+      // Mix of entrances, spread evenly so neighbours differ: roll up from below
+      // through wrong characters, drop in from above, or slide in from a side.
+      const PATTERN = ["bottom", "left", "top", "bottom", "right", "bottom", "left", "right"] as const;
       letters.forEach((el, i) => {
         const strip = el.querySelector<HTMLElement>("[data-kstrip]")!;
         const total = Number(strip.dataset.total);
         if (el.hasAttribute("data-fly")) return;
         const start = i * 0.026 + gsap.utils.random(0, 0.12);
-        tl.fromTo(
-          strip,
-          { yPercent: 100 / total },
-          { yPercent: finalY(strip), duration: 0.4 + (total - 1) * 0.12, ease: "back.out(1.5)" },
-          start,
-        ).fromTo(
-          el,
-          { y: gsap.utils.random(-0.09, 0.09) * fontPx },
-          { y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)" },
-          start + 0.28,
-        );
+        const from = PATTERN[i % PATTERN.length];
+
+        if (from === "bottom") {
+          // from below, odometer-style, then a soft settle
+          tl.fromTo(
+            strip,
+            { yPercent: 100 / total },
+            { yPercent: finalY(strip), duration: 0.4 + (total - 1) * 0.12, ease: "back.out(1.5)" },
+            start,
+          ).fromTo(
+            el,
+            { y: gsap.utils.random(-0.05, 0.05) * fontPx },
+            { y: 0, duration: 0.6, ease: "elastic.out(1, 0.6)" },
+            start + 0.28,
+          );
+        } else if (from === "top") {
+          // from above: the final letter drops into its slot
+          tl.fromTo(strip, { yPercent: -100 }, { yPercent: finalY(strip), duration: 0.5, ease: "back.out(1.6)" }, start);
+        } else {
+          // from the side, tilted, gliding into place
+          const dir = from === "left" ? -1 : 1;
+          gsap.set(strip, { yPercent: finalY(strip) });
+          tl.fromTo(
+            el,
+            {
+              x: dir * gsap.utils.random(0.5, 1.1) * fontPx,
+              rotate: dir * gsap.utils.random(8, 22),
+              opacity: 0,
+            },
+            { x: 0, rotate: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)" },
+            start + 0.05,
+          );
+        }
       });
 
       tl.fromTo(
