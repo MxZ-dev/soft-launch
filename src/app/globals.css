@@ -450,3 +450,16 @@ html.lenis body {
     transform: none;
   }
 }
+
+/* Kinetic headline: hidden until its animation starts, so the finished text
+   doesn't flash first. If the script never runs, it appears after 3s anyway. */
+.kinetic-pending [data-kletter],
+.kinetic-pending [data-ksticker] {
+  visibility: hidden;
+  animation: kinetic-fallback 0s linear 3s forwards;
+}
+@keyframes kinetic-fallback {
+  to {
+    visibility: visible;
+  }
+}

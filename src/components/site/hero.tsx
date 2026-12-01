@@ -8,6 +8,7 @@ import { ArrowDown, Play } from "lucide-react";
 import { TextLoop } from "@/components/ui/text-loop";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ChunkyLink, Sticker } from "./chunky-button";
+import { KineticHeadline } from "./kinetic-headline";
 import { siteConfig, weirdIdeas } from "@/lib/site-config";
 
 const HeroRocket = dynamic(() => import("@/components/three/hero-rocket"), {
@@ -24,8 +25,8 @@ export function Hero() {
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const tl = gsap.timeline({ defaults: { ease: "power4.out" }, delay: 0.5 });
-      tl.from("[data-word]", { yPercent: 115, rotate: 4, duration: 0.9, stagger: 0.06 })
-        .from("[data-fade]", { y: 21, opacity: 0, duration: 0.7, stagger: 0.08 }, "-=0.5")
+      // the headline animates itself (KineticHeadline); the rest fades in as it lands
+      tl.from("[data-fade]", { y: 21, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.4)
         .from("[data-blob]", { scale: 0.6, opacity: 0, duration: 1.2, ease: "elastic.out(1, 0.5)" }, 0.2)
         .from("[data-stage]", { scale: 0.85, opacity: 0, duration: 1, ease: "back.out(1.6)" }, 0.4);
 
@@ -38,8 +39,6 @@ export function Hero() {
     },
     { scope: root },
   );
-
-  const words = siteConfig.tagline.split(" ");
 
   return (
     <section id="top" ref={root} className="relative overflow-hidden pt-[130px] pb-f6 md:pt-[150px]">
@@ -56,16 +55,11 @@ export function Hero() {
             <Sticker tone="sun">✦ a student-run ai workshop</Sticker>
           </div>
 
-          <h1 className="mt-f3 font-display text-[clamp(2.75rem,7.6vw,6.854rem)] font-extrabold leading-[0.92] tracking-[-0.045em]">
-            {words.map((w, i) => (
-              <span key={i} className="inline-block overflow-hidden pb-[0.06em] align-bottom">
-                <span data-word className={`inline-block ${w === "weird." ? "text-tang" : ""}`}>
-                  {w}
-                  {i < words.length - 1 ? " " : ""}
-                </span>
-              </span>
-            ))}
-          </h1>
+          <KineticHeadline
+            text={siteConfig.tagline}
+            accentWord="weird."
+            className="mt-f3 font-display text-[clamp(2.75rem,7.6vw,6.854rem)] font-extrabold leading-[0.92] tracking-[-0.045em]"
+          />
 
           <div data-fade className="mt-f4 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-phi-1 font-semibold leading-tight">
             <span className="text-fog">like</span>
