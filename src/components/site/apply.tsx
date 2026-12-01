@@ -6,7 +6,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { ChunkyButton, Sticker } from "./chunky-button";
 import { useSound } from "./sound";
-import { aiExperience, contactMethods, grades, laptopOptions, type FieldErrors } from "@/lib/application";
+import { aiExperience, contactMethods, grades, type FieldErrors } from "@/lib/application";
 import { cn } from "@/lib/utils";
 
 const inputClass =
@@ -102,7 +102,6 @@ export function Apply() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [laptop, setLaptop] = useState("");
   const [experience, setExperience] = useState("");
   const [firstName, setFirstName] = useState("");
   const confetti = useRef<ConfettiRef>(null);
@@ -112,7 +111,6 @@ export function Apply() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const payload = Object.fromEntries(form.entries());
-    payload.laptop = laptop;
     payload.ai_experience = experience;
 
     setStatus("sending");
@@ -239,10 +237,6 @@ export function Apply() {
 
                 <Field label="your number / @ / email" htmlFor="contact_handle" error={errors.contact_handle}>
                   <input id="contact_handle" name="contact_handle" placeholder="where i should message you" className={inputClass} aria-invalid={Boolean(errors.contact_handle)} required />
-                </Field>
-
-                <Field label="do you have a laptop?" error={errors.laptop} className="md:col-span-2">
-                  <Chips name="laptop" options={laptopOptions} value={laptop} onChange={setLaptop} error={errors.laptop} />
                 </Field>
 
                 <Field label="how do you use ai right now?" error={errors.ai_experience} className="md:col-span-2">

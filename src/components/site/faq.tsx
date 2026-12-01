@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: "what do i need to bring?",
-    a: "a laptop if you have one. if you don't, say so in the form and we'll sort something out. also bring your weirdest idea.",
+    a: "nothing but yourself. we're in the school computer lab, so you'll use the computers there. just bring your weirdest idea.",
   },
   {
     q: "what's lesson 0?",

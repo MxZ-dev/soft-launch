@@ -2,8 +2,9 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Outlines } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /** 3-step toon ramp so the 3D model looks flat and hand-drawn, like the rest of the site. */
 function useToonRamp() {
@@ -25,6 +26,50 @@ function Toon({ color }: { color: string }) {
 const INK = "#121212";
 const OUTLINE = 0.045;
 
+/**
+ * Ink outline, drawn the classic cartoon way: a black copy of the shape pushed
+ * outward along smoothed normals and rendered back-face only, so it peeks out
+ * around the edges. (Replaces drei's <Outlines>, which wasn't rendering.)
+ */
+const outlineMaterial = new THREE.ShaderMaterial({
+  uniforms: { thickness: { value: OUTLINE }, color: { value: new THREE.Color(INK) } },
+  vertexShader: `
+    uniform float thickness;
+    void main() {
+      vec3 pushed = position + normalize(normal) * thickness;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pushed, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 color;
+    void main() { gl_FragColor = vec4(color, 1.0); }`,
+  side: THREE.BackSide,
+});
+
+/** Smoothed-normal copy of a shape, so the outline has no gaps at hard corners. */
+function outlineGeometry(geometry: THREE.BufferGeometry) {
+  const g = geometry.clone();
+  g.deleteAttribute("normal");
+  g.deleteAttribute("uv");
+  const merged = mergeVertices(g);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/** A toon-shaded shape with its ink outline. */
+function Inked({
+  geometry,
+  color,
+  ...props
+}: { geometry: THREE.BufferGeometry; color: string } & Omit<React.ComponentProps<"mesh">, "geometry">) {
+  const outline = useMemo(() => outlineGeometry(geometry), [geometry]);
+  return (
+    <mesh geometry={geometry} {...props}>
+      <Toon color={color} />
+      <mesh geometry={outline} material={outlineMaterial} />
+    </mesh>
+  );
+}
+
 function Rocket() {
   const group = useRef<THREE.Group>(null);
   const flame = useRef<THREE.Mesh>(null);
@@ -40,6 +85,15 @@ function Rocket() {
     }
     return new THREE.LatheGeometry(pts, 48);
   }, []);
+
+  const shapes = useMemo(
+    () => ({
+      window: new THREE.CylinderGeometry(0.22, 0.22, 0.14, 32),
+      fin: new THREE.BoxGeometry(0.08, 0.6, 0.42),
+      flame: new THREE.ConeGeometry(0.26, 0.6, 24),
+    }),
+    [],
+  );
 
   useFrame((state, delta) => {
     const g = group.current;
@@ -57,36 +111,28 @@ function Rocket() {
 
   return (
     <group ref={group}>
-      <mesh geometry={bodyGeo}>
-        <Toon color="#ffd23f" />
-        <Outlines thickness={OUTLINE} color={INK} />
-      </mesh>
+      <Inked geometry={bodyGeo} color="#ffd23f" />
       {/* window */}
-      <mesh position={[0, 0.45, 0.5]} rotation={[0.12, 0, 0]}>
-        <cylinderGeometry args={[0.22, 0.22, 0.14, 32]} />
-        <Toon color="#fff8ec" />
-        <Outlines thickness={OUTLINE} color={INK} />
-      </mesh>
+      <Inked geometry={shapes.window} color="#fff8ec" position={[0, 0.45, 0.5]} rotation={[0.12, 0, 0]} />
       {/* fins */}
       {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((a) => (
-        <mesh key={a} position={[Math.sin(a) * 0.52, -0.78, Math.cos(a) * 0.52]} rotation={[0, a, 0]}>
-          <boxGeometry args={[0.08, 0.6, 0.42]} />
-          <Toon color="#ff9ecf" />
-          <Outlines thickness={OUTLINE} color={INK} />
-        </mesh>
+        <Inked
+          key={a}
+          geometry={shapes.fin}
+          color="#ff9ecf"
+          position={[Math.sin(a) * 0.52, -0.78, Math.cos(a) * 0.52]}
+          rotation={[0, a, 0]}
+        />
       ))}
       {/* flame */}
-      <mesh ref={flame} position={[0, -1.35, 0]} rotation={[Math.PI, 0, 0]}>
-        <coneGeometry args={[0.26, 0.6, 24]} />
-        <Toon color="#ff5a36" />
-        <Outlines thickness={OUTLINE} color={INK} />
-      </mesh>
+      <Inked ref={flame} geometry={shapes.flame} color="#ff5a36" position={[0, -1.35, 0]} rotation={[Math.PI, 0, 0]} />
     </group>
   );
 }
 
 function Orbiter({ radius, speed, color, size, offset }: { radius: number; speed: number; color: string; size: number; offset: number }) {
   const ref = useRef<THREE.Mesh>(null);
+  const geometry = useMemo(() => new THREE.IcosahedronGeometry(size, 0), [size]);
   useFrame((state) => {
     const t = state.clock.elapsedTime * speed + offset;
     if (ref.current) {
@@ -95,18 +141,13 @@ function Orbiter({ radius, speed, color, size, offset }: { radius: number; speed
       ref.current.rotation.y = t * 0.7;
     }
   });
-  return (
-    <mesh ref={ref}>
-      <icosahedronGeometry args={[size, 0]} />
-      <Toon color={color} />
-      <Outlines thickness={OUTLINE} color={INK} />
-    </mesh>
-  );
+  return <Inked ref={ref} geometry={geometry} color={color} />;
 }
 
 export default function HeroRocket() {
   return (
     <Canvas
+      flat
       dpr={[1, 1.75]}
       camera={{ position: [0, 0, 5], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
