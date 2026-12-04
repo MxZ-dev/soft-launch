@@ -11,7 +11,7 @@ const is = [
   "building something weird that you actually care about",
   "putting it on the internet with a real link",
   "learning to market it so real people use it",
-  "using ai for writing, design, music, research — not just code",
+  "using ai for writing, design, music and research, not just code",
 ];
 
 const pop = {

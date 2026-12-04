@@ -13,6 +13,7 @@ const links = [
   { href: "#how", label: "how it works" },
   { href: "#ideas", label: "idea machine" },
   { href: "#faq", label: "faq" },
+  { href: "#resources", label: "resources" },
 ];
 
 export function Nav() {

@@ -21,9 +21,10 @@ export async function notifyNewApplication(a: Application) {
     ["grade", a.grade],
     ["age", a.age],
     ["reach them on", `${a.contact_method}: ${a.contact_handle}`],
+    ["device at home", a.laptop],
     ["uses ai for", a.ai_experience],
-    ["weird idea", a.idea || "—"],
-    ["notes", a.notes || "—"],
+    ["weird idea", a.idea || "-"],
+    ["notes", a.notes || "-"],
   ];
 
   const html = `

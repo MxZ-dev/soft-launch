@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { ChunkyButton, Sticker } from "./chunky-button";
+import { LaunchSuccess } from "./launch-success";
 import { useSound } from "./sound";
-import { aiExperience, contactMethods, grades, type FieldErrors } from "@/lib/application";
+import { aiExperience, contactMethods, devices, grades, type FieldErrors } from "@/lib/application";
 import { cn } from "@/lib/utils";
 
 const inputClass =
@@ -102,6 +103,7 @@ export function Apply() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [device, setDevice] = useState("");
   const [experience, setExperience] = useState("");
   const [firstName, setFirstName] = useState("");
   const confetti = useRef<ConfettiRef>(null);
@@ -111,6 +113,7 @@ export function Apply() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const payload = Object.fromEntries(form.entries());
+    payload.laptop = device;
     payload.ai_experience = experience;
 
     setStatus("sending");
@@ -131,13 +134,17 @@ export function Apply() {
       }
       setFirstName(String(payload.name ?? "").split(" ")[0]);
       setStatus("done");
-      play("success");
-      void confetti.current?.fire({
-        particleCount: 160,
-        spread: 100,
-        origin: { y: 0.55 },
-        colors: ["#ffd23f", "#ff5a36", "#4361ff", "#2ec4a0", "#ff9ecf"],
-      });
+      // celebrate when the rocket lands and the "you got in!" stamp slams down
+      const landing = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1050;
+      window.setTimeout(() => {
+        play("success");
+        void confetti.current?.fire({
+          particleCount: 160,
+          spread: 100,
+          origin: { y: 0.55 },
+          colors: ["#ffd23f", "#ff5a36", "#4361ff", "#2ec4a0", "#ff9ecf"],
+        });
+      }, landing);
     } catch {
       setMessage("couldn't reach the server. check your internet and try again.");
       setStatus("error");
@@ -168,31 +175,8 @@ export function Apply() {
         <div className="chunky relative rounded-[1.6rem] bg-paper p-f4 [box-shadow:var(--shadow-hard-lg)] md:p-f5">
           <AnimatePresence mode="wait">
             {status === "done" ? (
-              <motion.div
-                key="done"
-                initial={{ scale: 0.92, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="flex min-h-[420px] flex-col items-center justify-center text-center"
-              >
-                <motion.span
-                  initial={{ rotate: -20, scale: 0 }}
-                  animate={{ rotate: 0, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.1 }}
-                  className="chunky grid h-24 w-24 place-items-center rounded-full bg-sun font-display text-5xl"
-                  aria-hidden
-                >
-                  ✓
-                </motion.span>
-                <h3 className="mt-f4 font-display text-phi-2 font-extrabold leading-none tracking-[-0.04em]">
-                  you&apos;re in{firstName ? `, ${firstName.toLowerCase()}` : ""}.
-                </h3>
-                <p className="mt-f3 max-w-[28rem] text-lg text-ink/75">
-                  i&apos;ll message you soon. until then: watch lesson 0 and start thinking of something weird.
-                </p>
-                <a href="#lesson-0" className="mt-f4 font-mono text-sm underline underline-offset-4">
-                  ↑ back to lesson 0
-                </a>
+              <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <LaunchSuccess firstName={firstName} />
               </motion.div>
             ) : (
               <motion.form
@@ -237,6 +221,10 @@ export function Apply() {
 
                 <Field label="your number / @ / email" htmlFor="contact_handle" error={errors.contact_handle}>
                   <input id="contact_handle" name="contact_handle" placeholder="where i should message you" className={inputClass} aria-invalid={Boolean(errors.contact_handle)} required />
+                </Field>
+
+                <Field label="what can you build on at home?" hint="for the week between sessions" error={errors.laptop} className="md:col-span-2">
+                  <Chips name="laptop" options={devices} value={device} onChange={setDevice} error={errors.laptop} />
                 </Field>
 
                 <Field label="how do you use ai right now?" error={errors.ai_experience} className="md:col-span-2">

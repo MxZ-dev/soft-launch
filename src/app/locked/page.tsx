@@ -3,7 +3,7 @@ import { Logo } from "@/components/site/logo";
 import { UnlockForm } from "./unlock-form";
 
 export const metadata: Metadata = {
-  title: "soft launch — coming soon",
+  title: "soft launch: coming soon",
   robots: { index: false, follow: false },
 };
 

@@ -9,6 +9,8 @@ import { Host } from "@/components/site/host";
 import { Faq } from "@/components/site/faq";
 import { Apply } from "@/components/site/apply";
 import { Footer } from "@/components/site/footer";
+import { Resources } from "@/components/site/resources";
+import { About } from "@/components/site/about";
 
 export default function Home() {
   return (
@@ -24,6 +26,8 @@ export default function Home() {
         <Host />
         <Faq />
         <Apply />
+        <Resources />
+        <About />
       </main>
       <Footer />
     </>
